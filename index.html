@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reading Quest 📚</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container {
+            max-width: 700px;
+            margin: 0 auto;
+        }
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 20px;
+        }
+        .header h1 { font-size: 2.5em; margin-bottom: 10px; }
+        .stats {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            font-size: 1.2em;
+        }
+        .stat { background: rgba(255,255,255,0.2); padding: 8px 20px; border-radius: 20px; }
+        .card {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+        }
+        .skill-badge {
+            display: inline-block;
+            padding: 5px 15px;
+            border-radius: 15px;
+            font-size: 0.9em;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+        .skill-context { background: #e3f2fd; color: #1565c0; }
+        .skill-main { background: #f3e5f5; color: #7b1fa2; }
+        .skill-inference { background: #e8f5e9; color: #2e7d32; }
+        .passage {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            line-height: 1.8;
+            font-size: 1.1em;
+        }
+        .passage .highlight {
+            background: #fff3cd;
+            padding: 2px 5px;
+            border-radius: 3px;
+        }
+        .question {
+            font-size: 1.2em;
+            font-weight: 600;
+            margin-bottom: 20px;
+            color: #333;
+        }
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .option {
+            padding: 15px 20px;
+            border: 3px solid #e0e0e0;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 1.1em;
+        }
+        .option:hover { border-color: #667eea; background: #f5f5ff; }
+        .option.selected { border-color: #667eea; background: #e8eaff; }
+        .option.correct { border-color: #4caf50; background: #e8f5e9; }
+        .option.wrong { border-color: #f44336; background: #ffebee; }
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.2em;
+            border-radius: 30px;
+            cursor: pointer;
+            margin-top: 20px;
+            transition: transform 0.2s;
+        }
+        .btn:hover { transform: scale(1.05); }
+        .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+        .feedback {
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+            font-size: 1.1em;
+            display: none;
+        }
+        .feedback.correct { background: #e8f5e9; color: #2e7d32; }
+        .feedback.wrong { background: #ffebee; color: #c62828; }
+        .feedback h3 { margin-bottom: 10px; }
+        .menu {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            text-align: center;
+        }
+        .menu-btn {
+            padding: 25px;
+            border: none;
+            border-radius: 15px;
+            font-size: 1.3em;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        .menu-btn:hover { transform: scale(1.03); }
+        .menu-btn.context { background: #e3f2fd; color: #1565c0; }
+        .menu-btn.main { background: #f3e5f5; color: #7b1fa2; }
+        .menu-btn.inference { background: #e8f5e9; color: #2e7d32; }
+        .menu-btn.all { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; }
+        .streak { font-size: 1.5em; }
+        .complete {
+            text-align: center;
+            padding: 40px;
+        }
+        .complete h2 { font-size: 2em; margin-bottom: 20px; color: #667eea; }
+        .complete .score { font-size: 3em; margin: 20px 0; }
+        .hidden { display: none; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📚 Reading Quest</h1>
+            <div class="stats">
+                <div class="stat">⭐ Points: <span id="points">0</span></div>
+                <div class="stat" id="streakStat">🔥 Streak: <span id="streak">0</span></div>
+            </div>
+        </div>
+
+        <div class="card" id="menuCard">
+            <h2 style="text-align:center; margin-bottom:25px; color:#333;">Choose Your Quest!</h2>
+            <div class="menu">
+                <button class="menu-btn context" onclick="startGame('context')">🔍 Context Clues</button>
+                <button class="menu-btn main" onclick="startGame('main')">📝 Main Idea</button>
+                <button class="menu-btn inference" onclick="startGame('inference')">🧠 Inferences</button>
+                <button class="menu-btn all" onclick="startGame('all')">🌟 Mix It Up!</button>
+            </div>
+        </div>
+
+        <div class="card hidden" id="gameCard">
+            <span class="skill-badge" id="skillBadge">Skill</span>
+            <div class="passage" id="passage"></div>
+            <div class="question" id="question"></div>
+            <div class="options" id="options"></div>
+            <div class="feedback" id="feedback">
+                <h3 id="feedbackTitle"></h3>
+                <p id="feedbackText"></p>
+            </div>
+            <div style="text-align:center;">
+                <button class="btn hidden" id="nextBtn" onclick="nextQuestion()">Next Question →</button>
+            </div>
+        </div>
+
+        <div class="card hidden" id="completeCard">
+            <div class="complete">
+                <h2>🎉 Quest Complete!</h2>
+                <div class="score" id="finalScore">0/5</div>
+                <p id="finalMessage"></p>
+                <button class="btn" onclick="showMenu()">Play Again</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const questions = {
+            context: [
+                {
+                    passage: "The <span class='highlight'>famished</span> dog gobbled up every last bit of food in his bowl and then looked around for more.",
+                    question: "What does 'famished' most likely mean?",
+                    options: ["Very tired", "Extremely hungry", "Really happy", "Kind of bored"],
+                    correct: 1,
+                    explanation: "The clue is that the dog 'gobbled up every last bit' and wanted more - that shows extreme hunger!"
+                },
+                {
+                    passage: "Maya was feeling <span class='highlight'>anxious</span> about her presentation. Her hands were sweaty, her heart was racing, and she couldn't stop checking her notes.",
+                    question: "What does 'anxious' mean in this passage?",
+                    options: ["Excited and happy", "Worried and nervous", "Calm and relaxed", "Angry and upset"],
+                    correct: 1,
+                    explanation: "Sweaty hands, racing heart, and checking notes over and over are all signs of being worried and nervous!"
+                },
+                {
+                    passage: "The ancient castle was <span class='highlight'>dilapidated</span>. The roof had holes, the walls were crumbling, and weeds grew through cracks in the floor.",
+                    question: "Based on context clues, 'dilapidated' means:",
+                    options: ["Brand new", "Falling apart", "Very beautiful", "Extremely large"],
+                    correct: 1,
+                    explanation: "Holes in the roof, crumbling walls, and weeds through cracks all describe something falling apart!"
+                },
+                {
+                    passage: "Unlike his <span class='highlight'>timid</span> sister who hid behind their mom, Jake boldly walked up to the big dog and started petting it.",
+                    question: "What does 'timid' mean?",
+                    options: ["Brave", "Shy and fearful", "Loud", "Fast"],
+                    correct: 1,
+                    explanation: "'Unlike' tells us timid is the opposite of bold. Someone who hides is shy and fearful!"
+                },
+                {
+                    passage: "The comedian's jokes were so <span class='highlight'>hilarious</span> that the entire audience was laughing until their stomachs hurt.",
+                    question: "What does 'hilarious' mean?",
+                    options: ["Very sad", "Extremely funny", "Kind of boring", "Really scary"],
+                    correct: 1,
+                    explanation: "If everyone is laughing until their stomachs hurt, the jokes must be extremely funny!"
+                }
+            ],
+            main: [
+                {
+                    passage: "Dolphins are incredibly smart animals. They can learn tricks, recognize themselves in mirrors, and even communicate with each other using clicks and whistles. Scientists have found that dolphins can solve problems and remember things for a long time. Some dolphins have even been taught to understand human hand signals!",
+                    question: "What is the MAIN IDEA of this passage?",
+                    options: ["Dolphins can do tricks", "Dolphins are very intelligent creatures", "Scientists study dolphins", "Dolphins make clicking sounds"],
+                    correct: 1,
+                    explanation: "While the passage mentions tricks, sounds, and scientists, ALL of these examples support the main idea that dolphins are intelligent!"
+                },
+                {
+                    passage: "Getting enough sleep is super important for kids. When you sleep, your body grows and repairs itself. Your brain also uses sleep time to remember everything you learned that day. Kids who don't get enough sleep often have trouble paying attention in school and may get sick more often.",
+                    question: "What is the MAIN IDEA of this passage?",
+                    options: ["Kids need to pay attention in school", "Your brain remembers things while sleeping", "Sleep is very important for children's health", "Getting sick is bad"],
+                    correct: 2,
+                    explanation: "The passage gives many reasons (growth, memory, attention, health) to support the main idea that sleep is important!"
+                },
+                {
+                    passage: "Video games aren't just for fun—they can actually help you learn! Strategy games can improve problem-solving skills. Action games can make your reflexes faster. Some games even teach history, math, or science. Of course, it's still important to balance gaming with other activities.",
+                    question: "What is the MAIN IDEA?",
+                    options: ["Action games are the best", "Video games can be educational", "Kids play too many video games", "Math is found in video games"],
+                    correct: 1,
+                    explanation: "The passage lists different ways games help you learn, supporting the main idea that games can be educational!"
+                },
+                {
+                    passage: "Recycling helps protect our planet in many ways. When we recycle paper, we save trees from being cut down. Recycling plastic keeps it out of the ocean where it can hurt sea animals. Recycling also saves energy because making new things from recycled materials uses less power than starting from scratch.",
+                    question: "What is the MAIN IDEA of this passage?",
+                    options: ["Trees are important", "Recycling has many benefits for the environment", "Plastic hurts sea animals", "We should save energy"],
+                    correct: 1,
+                    explanation: "The passage gives multiple examples (trees, oceans, energy) to support the main idea about recycling's benefits!"
+                },
+                {
+                    passage: "Honeybees are some of the hardest workers in nature. A single bee might visit thousands of flowers in one day! The bees bring nectar back to the hive where other bees turn it into honey. Bees also do a special dance to tell other bees where to find the best flowers. Without bees, many of our favorite fruits and vegetables couldn't grow.",
+                    question: "What is the MAIN IDEA?",
+                    options: ["Bees make honey", "Bees visit flowers", "Honeybees are very hard-working and important", "Bees do dances"],
+                    correct: 2,
+                    explanation: "All the details about visiting flowers, making honey, dancing, and helping plants grow support the main idea about how hardworking and important bees are!"
+                }
+            ],
+            inference: [
+                {
+                    passage: "Emma walked into the kitchen and saw flour all over the counter, eggshells in the sink, and her little brother standing on a stool with chocolate on his face. 'What's going on here?' she asked.",
+                    question: "What can you INFER about what happened?",
+                    options: ["Someone broke into the house", "Her brother was trying to cook or bake something", "There was an earthquake", "Emma made a mess"],
+                    correct: 1,
+                    explanation: "Flour, eggs, chocolate, and a kid on a stool all suggest someone was trying to bake something—probably her little brother!"
+                },
+                {
+                    passage: "Marcus kept looking at the clock on the wall. He tapped his foot and checked his phone again. When the doorbell finally rang, he jumped up and ran to answer it.",
+                    question: "What can you INFER about Marcus?",
+                    options: ["He was bored", "He was waiting for someone or something", "He was tired", "He was scared"],
+                    correct: 1,
+                    explanation: "Watching the clock, tapping his foot, checking his phone, and running to the door all show he was eagerly waiting for someone!"
+                },
+                {
+                    passage: "Sarah put on her helmet, knee pads, and elbow pads. She stood at the top of the hill, took a deep breath, and pushed off.",
+                    question: "What is Sarah most likely about to do?",
+                    options: ["Go swimming", "Ride a bike or skateboard down the hill", "Play basketball", "Take a test"],
+                    correct: 1,
+                    explanation: "Helmet, knee pads, elbow pads, and pushing off down a hill suggest she's skating or biking!"
+                },
+                {
+                    passage: "The lights in the stadium went dark. Thousands of people held up their phones with flashlights on. Then the first guitar chord echoed through the speakers and everyone screamed.",
+                    question: "What can you INFER is happening?",
+                    options: ["There's a power outage", "A concert is about to start", "A movie is beginning", "People are looking for something"],
+                    correct: 1,
+                    explanation: "Stadium, phones as lights, guitar, and screaming fans—this is definitely a concert starting!"
+                },
+                {
+                    passage: "Grandma's eyes got watery as she looked at the old photograph. She smiled softly and whispered, 'I remember this day like it was yesterday.'",
+                    question: "What can you INFER about how Grandma is feeling?",
+                    options: ["Angry about the past", "Nostalgic and emotional about happy memories", "Confused about who's in the photo", "Bored with the picture"],
+                    correct: 1,
+                    explanation: "Watery eyes, soft smile, and remembering clearly suggest she's feeling nostalgic—fondly remembering the past!"
+                }
+            ]
+        };
+
+        let currentGame = [];
+        let currentIndex = 0;
+        let points = 0;
+        let streak = 0;
+        let correctCount = 0;
+        let selectedAnswer = null;
+
+        function startGame(type) {
+            currentIndex = 0;
+            correctCount = 0;
+            selectedAnswer = null;
+            
+            if (type === 'all') {
+                currentGame = [
+                    ...questions.context.slice(0, 2),
+                    ...questions.main.slice(0, 2),
+                    ...questions.inference.slice(0, 2)
+                ].sort(() => Math.random() - 0.5);
+            } else {
+                currentGame = [...questions[type]].sort(() => Math.random() - 0.5).slice(0, 5);
+            }
+            
+            document.getElementById('menuCard').classList.add('hidden');
+            document.getElementById('completeCard').classList.add('hidden');
+            document.getElementById('gameCard').classList.remove('hidden');
+            showQuestion();
+        }
+
+        function showQuestion() {
+            const q = currentGame[currentIndex];
+            const type = getQuestionType(q);
+            
+            const badge = document.getElementById('skillBadge');
+            badge.className = 'skill-badge skill-' + type;
+            badge.textContent = type === 'context' ? '🔍 Context Clues' : 
+                               type === 'main' ? '📝 Main Idea' : '🧠 Inference';
+            
+            document.getElementById('passage').innerHTML = q.passage;
+            document.getElementById('question').textContent = q.question;
+            
+            const optionsDiv = document.getElementById('options');
+            optionsDiv.innerHTML = '';
+            q.options.forEach((opt, i) => {
+                const div = document.createElement('div');
+                div.className = 'option';
+                div.textContent = opt;
+                div.onclick = () => selectOption(i);
+                optionsDiv.appendChild(div);
+            });
+            
+            document.getElementById('feedback').style.display = 'none';
+            document.getElementById('nextBtn').classList.add('hidden');
+            selectedAnswer = null;
+        }
+
+        function getQuestionType(q) {
+            if (questions.context.includes(q)) return 'context';
+            if (questions.main.includes(q)) return 'main';
+            return 'inference';
+        }
+
+        function selectOption(index) {
+            if (selectedAnswer !== null) return;
+            selectedAnswer = index;
+            
+            const q = currentGame[currentIndex];
+            const options = document.querySelectorAll('.option');
+            
+            options.forEach((opt, i) => {
+                opt.classList.remove('selected');
+                if (i === index) opt.classList.add('selected');
+            });
+            
+            // Check answer
+            setTimeout(() => {
+                const isCorrect = index === q.correct;
+                
+                options.forEach((opt, i) => {
+                    if (i === q.correct) opt.classList.add('correct');
+                    else if (i === index) opt.classList.add('wrong');
+                });
+                
+                const feedback = document.getElementById('feedback');
+                const feedbackTitle = document.getElementById('feedbackTitle');
+                const feedbackText = document.getElementById('feedbackText');
+                
+                if (isCorrect) {
+                    correctCount++;
+                    streak++;
+                    const bonus = streak >= 3 ? 20 : 10;
+                    points += bonus;
+                    feedbackTitle.textContent = streak >= 3 ? '🔥 Amazing! Streak Bonus!' : '✅ Correct!';
+                    feedbackText.textContent = q.explanation;
+                    feedback.className = 'feedback correct';
+                } else {
+                    streak = 0;
+                    feedbackTitle.textContent = '❌ Not quite!';
+                    feedbackText.textContent = q.explanation;
+                    feedback.className = 'feedback wrong';
+                }
+                
+                feedback.style.display = 'block';
+                document.getElementById('points').textContent = points;
+                document.getElementById('streak').textContent = streak;
+                document.getElementById('nextBtn').classList.remove('hidden');
+            }, 500);
+        }
+
+        function nextQuestion() {
+            currentIndex++;
+            if (currentIndex >= currentGame.length) {
+                showComplete();
+            } else {
+                showQuestion();
+            }
+        }
+
+        function showComplete() {
+            document.getElementById('gameCard').classList.add('hidden');
+            document.getElementById('completeCard').classList.remove('hidden');
+            
+            document.getElementById('finalScore').textContent = `${correctCount}/${currentGame.length}`;
+            
+            const pct = correctCount / currentGame.length;
+            let msg = '';
+            if (pct === 1) msg = "🌟 PERFECT! You're a Reading Superstar!";
+            else if (pct >= 0.8) msg = "🎉 Awesome job! You really know your stuff!";
+            else if (pct >= 0.6) msg = "👍 Good work! Keep practicing!";
+            else msg = "💪 Nice try! Practice makes perfect!";
+            
+            document.getElementById('finalMessage').textContent = msg;
+        }
+
+        function showMenu() {
+            document.getElementById('completeCard').classList.add('hidden');
+            document.getElementById('gameCard').classList.add('hidden');
+            document.getElementById('menuCard').classList.remove('hidden');
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+{
+  "name": "reading-quest",
+  "version": "1.0.0",
+  "description": "Reading skills game for 5th graders",
+  "scripts": {
+    "start": "npx serve ."
+  }
+}
