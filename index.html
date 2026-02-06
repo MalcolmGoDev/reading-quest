@@ -274,6 +274,8 @@
         let correctCount = 0;
         let selectedAnswer = null;
         let usedQuestions = { context: [], main: [], inference: [] };
+        let attempts = 0;
+        const MAX_ATTEMPTS = 2;
 
         function shuffleArray(arr) {
             const shuffled = [...arr];
@@ -349,6 +351,7 @@
             document.getElementById('feedback').style.display = 'none';
             document.getElementById('nextBtn').classList.add('hidden');
             selectedAnswer = null;
+            attempts = 0;
         }
 
         function getQuestionType(q) {
@@ -359,48 +362,80 @@
 
         function selectOption(index) {
             if (selectedAnswer !== null) return;
-            selectedAnswer = index;
             
             const q = currentGame[currentIndex];
             const options = document.querySelectorAll('.option');
+            const isCorrect = index === q.correct;
             
-            options.forEach((opt, i) => {
-                opt.classList.remove('selected');
-                if (i === index) opt.classList.add('selected');
-            });
+            attempts++;
             
-            setTimeout(() => {
-                const isCorrect = index === q.correct;
-                
-                options.forEach((opt, i) => {
-                    if (i === q.correct) opt.classList.add('correct');
-                    else if (i === index) opt.classList.add('wrong');
-                });
+            // Mark this option
+            options[index].classList.add('selected');
+            
+            if (isCorrect) {
+                // Correct answer!
+                selectedAnswer = index;
+                options[index].classList.add('correct');
                 
                 const feedback = document.getElementById('feedback');
                 const feedbackTitle = document.getElementById('feedbackTitle');
                 const feedbackText = document.getElementById('feedbackText');
                 
-                if (isCorrect) {
-                    correctCount++;
+                correctCount++;
+                if (attempts === 1) {
+                    // First try - full points
                     streak++;
                     const bonus = streak >= 3 ? 25 : 15;
                     points += bonus;
                     feedbackTitle.textContent = streak >= 3 ? '🔥 Amazing! Streak Bonus!' : '✅ Correct!';
-                    feedbackText.textContent = q.explanation;
-                    feedback.className = 'feedback correct';
                 } else {
-                    streak = 0;
-                    feedbackTitle.textContent = '❌ Not quite!';
-                    feedbackText.textContent = q.explanation;
-                    feedback.className = 'feedback wrong';
+                    // Second try - partial points, keep streak
+                    points += 8;
+                    feedbackTitle.textContent = '✅ Got it on the second try! (+8)';
                 }
-                
+                feedbackText.textContent = q.explanation;
+                feedback.className = 'feedback correct';
                 feedback.style.display = 'block';
                 document.getElementById('points').textContent = points;
                 document.getElementById('streak').textContent = streak;
                 document.getElementById('nextBtn').classList.remove('hidden');
-            }, 500);
+                
+            } else {
+                // Wrong answer
+                options[index].classList.add('wrong');
+                options[index].style.opacity = '0.5';
+                options[index].onclick = null; // Disable this option
+                
+                if (attempts >= MAX_ATTEMPTS) {
+                    // Out of tries - show correct answer
+                    selectedAnswer = index;
+                    options[q.correct].classList.add('correct');
+                    
+                    const feedback = document.getElementById('feedback');
+                    const feedbackTitle = document.getElementById('feedbackTitle');
+                    const feedbackText = document.getElementById('feedbackText');
+                    
+                    // Only lose 1 streak point, not all
+                    streak = Math.max(0, streak - 1);
+                    feedbackTitle.textContent = '❌ Not this time!';
+                    feedbackText.textContent = q.explanation;
+                    feedback.className = 'feedback wrong';
+                    feedback.style.display = 'block';
+                    document.getElementById('points').textContent = points;
+                    document.getElementById('streak').textContent = streak;
+                    document.getElementById('nextBtn').classList.remove('hidden');
+                } else {
+                    // First wrong - give another chance
+                    const feedback = document.getElementById('feedback');
+                    const feedbackTitle = document.getElementById('feedbackTitle');
+                    const feedbackText = document.getElementById('feedbackText');
+                    
+                    feedbackTitle.textContent = '🤔 Try again! One more guess...';
+                    feedbackText.textContent = 'That\'s not it. Think about the clues in the passage!';
+                    feedback.className = 'feedback wrong';
+                    feedback.style.display = 'block';
+                }
+            }
         }
 
         function nextQuestion() {
