@@ -15,10 +15,31 @@
         .container { max-width: 700px; margin: 0 auto; }
         .header { text-align: center; color: white; margin-bottom: 20px; }
         .header h1 { font-size: 2.5em; margin-bottom: 10px; }
-        .stats { display: flex; justify-content: center; gap: 30px; font-size: 1.2em; }
-        .stat { background: rgba(255,255,255,0.2); padding: 8px 20px; border-radius: 20px; }
+        .stats { display: flex; justify-content: center; gap: 15px; font-size: 1.1em; flex-wrap: wrap; }
+        .stat { background: rgba(255,255,255,0.2); padding: 8px 15px; border-radius: 20px; }
+        .stat.correct { background: rgba(76,175,80,0.4); }
+        .stat.wrong { background: rgba(244,67,54,0.3); }
+        .difficulty-bar { 
+            width: 100%; 
+            max-width: 300px; 
+            height: 20px; 
+            background: rgba(255,255,255,0.3); 
+            border-radius: 10px; 
+            margin: 10px auto;
+            overflow: hidden;
+        }
+        .difficulty-fill {
+            height: 100%;
+            transition: width 0.5s, background 0.5s;
+            border-radius: 10px;
+        }
+        .difficulty-label { font-size: 0.9em; margin-top: 5px; }
         .card { background: white; border-radius: 20px; padding: 30px; box-shadow: 0 10px 40px rgba(0,0,0,0.2); }
-        .skill-badge { display: inline-block; padding: 5px 15px; border-radius: 15px; font-size: 0.9em; font-weight: bold; margin-bottom: 15px; }
+        .skill-badge { display: inline-block; padding: 5px 15px; border-radius: 15px; font-size: 0.9em; font-weight: bold; margin-bottom: 10px; }
+        .diff-badge { display: inline-block; padding: 5px 15px; border-radius: 15px; font-size: 0.85em; font-weight: bold; margin-bottom: 15px; margin-left: 10px; }
+        .diff-easy { background: #c8e6c9; color: #2e7d32; }
+        .diff-medium { background: #fff3cd; color: #856404; }
+        .diff-hard { background: #ffcdd2; color: #c62828; }
         .skill-context { background: #e3f2fd; color: #1565c0; }
         .skill-main { background: #f3e5f5; color: #7b1fa2; }
         .skill-inference { background: #e8f5e9; color: #2e7d32; }
@@ -33,7 +54,6 @@
         .option.wrong { border-color: #f44336; background: #ffebee; }
         .btn { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border: none; padding: 15px 40px; font-size: 1.2em; border-radius: 30px; cursor: pointer; margin-top: 20px; transition: transform 0.2s; }
         .btn:hover { transform: scale(1.05); }
-        .btn:disabled { opacity: 0.5; cursor: not-allowed; }
         .feedback { padding: 20px; border-radius: 10px; margin-top: 20px; font-size: 1.1em; display: none; }
         .feedback.correct { background: #e8f5e9; color: #2e7d32; }
         .feedback.wrong { background: #ffebee; color: #c62828; }
@@ -49,7 +69,10 @@
         .complete h2 { font-size: 2em; margin-bottom: 20px; color: #667eea; }
         .complete .score { font-size: 3em; margin: 20px 0; }
         .hidden { display: none; }
-        .difficulty { font-size: 0.8em; color: #666; margin-top: 5px; }
+        .level-up { animation: pulse 0.5s ease; }
+        @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.1); } }
+        .stats-summary { margin: 20px 0; padding: 15px; background: #f5f5f5; border-radius: 10px; }
+        .stats-summary h4 { margin-bottom: 10px; }
     </style>
 </head>
 <body>
@@ -57,23 +80,31 @@
         <div class="header">
             <h1>📚 Reading Quest</h1>
             <div class="stats">
-                <div class="stat">⭐ Points: <span id="points">0</span></div>
-                <div class="stat">🔥 Streak: <span id="streak">0</span></div>
+                <div class="stat">⭐ <span id="points">0</span></div>
+                <div class="stat">🔥 <span id="streak">0</span></div>
+                <div class="stat correct">✅ <span id="correctCount">0</span></div>
+                <div class="stat wrong">❌ <span id="wrongCount">0</span></div>
             </div>
+            <div class="difficulty-bar">
+                <div class="difficulty-fill" id="difficultyFill" style="width: 20%; background: #4caf50;"></div>
+            </div>
+            <div class="difficulty-label" id="difficultyLabel">Level: Easy 🌱</div>
         </div>
 
         <div class="card" id="menuCard">
             <h2 style="text-align:center; margin-bottom:25px; color:#333;">Choose Your Quest!</h2>
+            <p style="text-align:center; color:#666; margin-bottom:20px;">Difficulty adapts as you play - get answers right to level up!</p>
             <div class="menu">
                 <button class="menu-btn context" onclick="startGame('context')">🔍 Context Clues</button>
                 <button class="menu-btn main" onclick="startGame('main')">📝 Main Idea</button>
                 <button class="menu-btn inference" onclick="startGame('inference')">🧠 Inferences</button>
-                <button class="menu-btn all" onclick="startGame('all')">🌟 Mix It Up! (8 Questions)</button>
+                <button class="menu-btn all" onclick="startGame('all')">🌟 Mix It Up!</button>
             </div>
         </div>
 
         <div class="card hidden" id="gameCard">
             <span class="skill-badge" id="skillBadge">Skill</span>
+            <span class="diff-badge" id="diffBadge">Easy</span>
             <div class="passage" id="passage"></div>
             <div class="question" id="question"></div>
             <div class="options" id="options"></div>
@@ -89,7 +120,14 @@
         <div class="card hidden" id="completeCard">
             <div class="complete">
                 <h2>🎉 Quest Complete!</h2>
-                <div class="score" id="finalScore">0/5</div>
+                <div class="score" id="finalScore">0/10</div>
+                <div class="stats-summary">
+                    <h4>Your Stats:</h4>
+                    <p>✅ Correct: <span id="finalCorrect">0</span></p>
+                    <p>❌ Wrong: <span id="finalWrong">0</span></p>
+                    <p>🎯 Accuracy: <span id="finalAccuracy">0</span>%</p>
+                    <p>📈 Highest Level: <span id="finalLevel">Easy</span></p>
+                </div>
                 <p id="finalMessage"></p>
                 <button class="btn" onclick="showMenu()">Play Again</button>
             </div>
@@ -97,228 +135,319 @@
     </div>
 
     <script>
+        // Questions organized by difficulty
         const questions = {
-            context: [
-                {
-                    passage: "The politician's <span class='highlight'>ambiguous</span> response frustrated the reporters. When asked directly whether he supported the new law, he gave a long answer that seemed to say both yes and no at the same time, leaving everyone more confused than before.",
-                    question: "What does 'ambiguous' most likely mean?",
-                    options: ["Clear and direct", "Unclear or having multiple meanings", "Angry and hostile", "Short and simple"],
-                    correct: 1,
-                    explanation: "The clues are: 'seemed to say both yes and no' and 'leaving everyone more confused' - ambiguous means unclear or open to multiple interpretations."
-                },
-                {
-                    passage: "Despite being a <span class='highlight'>novice</span> at chess, Maria managed to beat several experienced players in the tournament. Everyone was surprised that someone who had only learned the game three months ago could perform so well against veterans.",
-                    question: "Based on the context, what is a 'novice'?",
-                    options: ["An expert or master", "A beginner or newcomer", "A cheater", "A teacher"],
-                    correct: 1,
-                    explanation: "'Only learned the game three months ago' and being contrasted with 'experienced players' and 'veterans' shows that a novice is a beginner."
-                },
-                {
-                    passage: "The scientist's hypothesis was <span class='highlight'>corroborated</span> when three independent research teams conducted their own experiments and found the exact same results. This additional evidence convinced even the skeptics.",
-                    question: "What does 'corroborated' mean?",
-                    options: ["Disproven or rejected", "Ignored completely", "Supported or confirmed", "Changed or modified"],
-                    correct: 2,
-                    explanation: "Finding 'the exact same results' and 'additional evidence convinced the skeptics' indicates the hypothesis was supported/confirmed."
-                },
-                {
-                    passage: "The treaty between the two nations was meant to be <span class='highlight'>mutually beneficial</span>, with both countries agreeing to reduce tariffs so their citizens could buy goods from each other at lower prices. Neither side would gain an advantage over the other.",
-                    question: "What does 'mutually beneficial' mean?",
-                    options: ["Helpful to only one side", "Harmful to both sides", "Helpful to both sides", "Having no effect"],
-                    correct: 2,
-                    explanation: "'Both countries agreeing' and 'neither side would gain an advantage over the other' shows that mutually beneficial means helpful to both sides equally."
-                },
-                {
-                    passage: "The <span class='highlight'>unprecedented</span> flooding caught everyone off guard. No one alive had ever seen the river rise so high, and the historical records showed nothing like it in the past 200 years of documentation.",
-                    question: "What does 'unprecedented' mean?",
-                    options: ["Expected and normal", "Never having happened before", "Caused by humans", "Lasting a long time"],
-                    correct: 1,
-                    explanation: "'No one alive had ever seen' and 'nothing like it in the past 200 years' clearly indicates unprecedented means never having happened before."
-                },
-                {
-                    passage: "The witness gave <span class='highlight'>contradictory</span> statements to the police. First she said she was at home all evening, but later she mentioned stopping at the grocery store around 8 PM. The detective noticed these inconsistencies immediately.",
-                    question: "What does 'contradictory' mean?",
-                    options: ["Consistent and matching", "Saying opposite or conflicting things", "Very detailed", "Spoken quietly"],
-                    correct: 1,
-                    explanation: "Saying she was 'at home all evening' but also 'at the grocery store' are conflicting statements - contradictory means saying opposite things."
-                },
-                {
-                    passage: "The medicine had an <span class='highlight'>adverse</span> effect on the patient. Instead of feeling better, she developed a severe rash, couldn't sleep, and felt more nauseated than before taking it.",
-                    question: "Based on context clues, 'adverse' means:",
-                    options: ["Positive and healing", "Harmful or negative", "No effect at all", "Delayed"],
-                    correct: 1,
-                    explanation: "Developing a rash, can't sleep, and feeling more nauseated are all negative outcomes - adverse means harmful or negative."
-                },
-                {
-                    passage: "The explorers found themselves in <span class='highlight'>uncharted</span> territory. Their maps showed nothing beyond this point, and the local guides admitted they had never ventured this far into the jungle before.",
-                    question: "What does 'uncharted' mean?",
-                    options: ["Well-mapped and familiar", "Not mapped or explored", "Dangerous", "Protected by law"],
-                    correct: 1,
-                    explanation: "'Maps showed nothing beyond this point' and 'never ventured this far' indicate uncharted means not mapped or explored before."
-                }
-            ],
-            main: [
-                {
-                    passage: "The Industrial Revolution transformed society in ways that still affect us today. Factories replaced small workshops, drawing millions of people from farms to cities. While this shift created wealth and new products, it also led to overcrowded cities, pollution, and harsh working conditions. Child labor became common as factory owners sought cheap workers. Eventually, these problems sparked reform movements that fought for workers' rights, environmental protection, and mandatory education.",
-                    question: "What is the MAIN IDEA of this passage?",
-                    options: ["Factories replaced workshops during the Industrial Revolution", "The Industrial Revolution brought both progress and serious social problems", "Child labor was common in factories", "Reform movements helped workers"],
-                    correct: 1,
-                    explanation: "The passage discusses multiple effects—both positive (wealth, products) and negative (pollution, harsh conditions, child labor)—showing the main idea is about both progress AND problems."
-                },
-                {
-                    passage: "Scientists have discovered that trees communicate with each other through an underground network of fungi called the 'Wood Wide Web.' Through this network, older trees share nutrients with younger seedlings, trees warn neighbors about insect attacks by sending chemical signals, and dying trees transfer their resources to nearby plants. This challenges our view of forests as collections of individual trees competing for resources.",
-                    question: "What is the MAIN IDEA of this passage?",
-                    options: ["Fungi grow underground in forests", "Trees compete for resources", "Trees communicate and cooperate through underground fungal networks", "Scientists study forests"],
-                    correct: 2,
-                    explanation: "Every detail—sharing nutrients, warning about attacks, transferring resources—supports the main idea that trees communicate and cooperate through the fungal network."
-                },
-                {
-                    passage: "The placebo effect demonstrates the remarkable power of the mind over the body. In clinical trials, patients who receive fake treatments—sugar pills or saline injections—often show real improvement in their symptoms. Brain scans reveal that placebos can trigger the release of natural painkillers. Even when patients know they're receiving a placebo, some still experience benefits. This suggests that belief, expectation, and the ritual of treatment itself can activate the body's healing mechanisms.",
-                    question: "What is the MAIN IDEA?",
-                    options: ["Sugar pills can cure diseases", "Clinical trials use fake treatments", "The mind has significant power to influence physical healing", "Brain scans show painkiller release"],
-                    correct: 2,
-                    explanation: "All the examples—improvement from fake treatments, brain releasing painkillers, belief activating healing—support the main idea about the mind's power over physical health."
-                },
-                {
-                    passage: "Many people assume that the Great Wall of China is visible from space, but this is actually a myth. While the wall is incredibly long—over 13,000 miles—it's only about 15-30 feet wide, making it too narrow to see from orbit with the naked eye. Astronauts have confirmed they cannot see it without special equipment. City lights and highways, which are much wider, are actually easier to spot from space than the ancient wall.",
-                    question: "What is the MAIN IDEA of this passage?",
-                    options: ["The Great Wall is over 13,000 miles long", "The Great Wall cannot actually be seen from space with the naked eye", "Astronauts have special equipment", "Highways are visible from space"],
-                    correct: 1,
-                    explanation: "The passage is structured to debunk a common myth, making the main idea that the wall cannot be seen from space—everything else supports this point."
-                },
-                {
-                    passage: "Invasive species cost the United States an estimated $120 billion annually in damages and control efforts. Zebra mussels clog water pipes and damage boat engines. Asian carp threaten to devastate Great Lakes fisheries. Kudzu vines smother native plants across the Southeast. These organisms, introduced intentionally or accidentally from other regions, thrive because they have no natural predators in their new environment. Once established, they're nearly impossible to eradicate completely.",
-                    question: "What is the MAIN IDEA?",
-                    options: ["Zebra mussels damage boat engines", "Invasive species cause massive economic and ecological damage", "Asian carp live in the Great Lakes", "Kudzu grows in the Southeast"],
-                    correct: 1,
-                    explanation: "The $120 billion cost, multiple examples of damage, and explanation of why they're harmful all support the main idea about invasive species causing massive damage."
-                },
-                {
-                    passage: "The human brain continues developing until around age 25, with the prefrontal cortex—responsible for decision-making, impulse control, and understanding consequences—being the last region to mature. This explains why teenagers often take risks that seem irrational to adults: their emotional centers are fully developed, but their reasoning centers are still under construction. Understanding this biology has implications for education, parenting, and even juvenile justice policy.",
-                    question: "What is the MAIN IDEA?",
-                    options: ["The prefrontal cortex controls decisions", "Teenagers take irrational risks", "The brain's ongoing development explains teenage behavior and has important implications", "The brain stops developing at 25"],
-                    correct: 2,
-                    explanation: "The passage connects brain development to teenage behavior AND its implications for policy—the main idea encompasses both the science and its significance."
-                },
-                {
-                    passage: "While many people view failure negatively, research shows it's essential for learning and innovation. Thomas Edison famously conducted thousands of failed experiments before inventing the light bulb. Psychologist Carol Dweck's research demonstrates that children who are praised for effort rather than intelligence become more resilient and willing to tackle challenges. Silicon Valley companies even celebrate 'productive failure' as a path to breakthrough ideas. The key is treating failures as data—information about what doesn't work.",
-                    question: "What is the MAIN IDEA?",
-                    options: ["Thomas Edison invented the light bulb", "Children should be praised for effort", "Failure is a valuable and necessary part of learning and success", "Silicon Valley celebrates failure"],
-                    correct: 2,
-                    explanation: "Edison's experiments, Dweck's research, and Silicon Valley culture all serve as examples supporting the main idea that failure is valuable for learning and success."
-                }
-            ],
-            inference: [
-                {
-                    passage: "Dr. Martinez glanced at her watch for the third time in five minutes. She straightened the papers on her desk, then rearranged them again. When her assistant announced that Mr. Blackwell had arrived, she stood up so quickly that her chair rolled back and hit the wall.",
-                    question: "What can you INFER about how Dr. Martinez is feeling?",
-                    options: ["She is bored and tired", "She is nervous or anxious about meeting Mr. Blackwell", "She is angry at her assistant", "She doesn't care about the meeting"],
-                    correct: 1,
-                    explanation: "Checking her watch repeatedly, fidgeting with papers, and jumping up quickly all suggest she's nervous or anxious about this meeting—Mr. Blackwell must be important."
-                },
-                {
-                    passage: "The restaurant had won three Michelin stars. Reservations required booking months in advance. Yet as James studied the menu, he noticed there were no prices listed anywhere. He swallowed hard and loosened his tie.",
-                    question: "What can you INFER about the restaurant?",
-                    options: ["The food is low quality", "The restaurant is extremely expensive", "The menu is printed incorrectly", "James has been there many times"],
-                    correct: 1,
-                    explanation: "Michelin stars indicate prestige, long wait for reservations suggests demand, and no prices (plus James's nervous reaction) strongly imply it's extremely expensive."
-                },
-                {
-                    passage: "The email from the principal asked all teachers to attend an emergency faculty meeting at 3 PM. When they arrived, they noticed the superintendent was also present, along with two people in suits they didn't recognize. The principal's hands were shaking as she approached the podium.",
-                    question: "What can you INFER about the situation?",
-                    options: ["The school is planning a party", "Something serious or potentially bad is about to be announced", "The teachers are getting raises", "The meeting is about a new student"],
-                    correct: 1,
-                    explanation: "'Emergency meeting,' superintendent and unknown suited people present, and the principal's shaking hands all suggest serious, potentially bad news."
-                },
-                {
-                    passage: "After 27 years at the company, Robert packed the few personal items from his desk into a small box: a photo of his grandchildren, his World's Best Dad mug, and the pen set his team had given him for his 20th anniversary. He took one last look around the office, turned off the light, and closed the door quietly behind him.",
-                    question: "What is most likely happening to Robert?",
-                    options: ["He's going on vacation", "He's retiring or leaving the company for good", "He's moving to a different office", "He's taking items home temporarily"],
-                    correct: 1,
-                    explanation: "27 years, taking ALL personal items, 'one last look,' turning off the light, and closing the door quietly all suggest a permanent departure—likely retirement."
-                },
-                {
-                    passage: "The two candidates shook hands stiffly before the debate. Governor Wilson smiled broadly for the cameras, while Senator Park kept her expression neutral. During the debate, Wilson frequently interrupted Park, who responded by simply saying 'Let me finish' and continuing her point without raising her voice.",
-                    question: "What can you INFER about Senator Park's debate strategy?",
-                    options: ["She is unprepared and confused", "She is trying to appear calm and controlled while making Wilson seem rude", "She agrees with everything Wilson says", "She wants to end the debate quickly"],
-                    correct: 1,
-                    explanation: "Staying neutral, not reacting to interruptions, calmly saying 'let me finish'—Park is strategically appearing composed while Wilson's interruptions make him look bad."
-                },
-                {
-                    passage: "Mom looked at the dent in the car, then at the mailbox lying in the yard, then back at her son. Tyler couldn't meet her eyes. His hands were still gripping the car keys so tightly his knuckles had turned white.",
-                    question: "What can you INFER happened?",
-                    options: ["Someone else hit the mailbox", "A storm knocked down the mailbox", "Tyler accidentally hit the mailbox with the car", "Tyler found the mailbox already knocked down"],
-                    correct: 2,
-                    explanation: "The dent, fallen mailbox, Tyler's inability to meet his mom's eyes, and white-knuckled grip on the keys all suggest Tyler hit the mailbox while driving."
-                },
-                {
-                    passage: "The old bookstore had survived the arrival of chain bookstores in the 1990s and online retailers in the 2000s. But Mr. Chen noticed fewer customers came in each year. Last month, for the first time ever, he couldn't pay the rent on time. Now he was putting 'Everything 50% Off' signs in the windows.",
-                    question: "What can you INFER about the bookstore's future?",
-                    options: ["Business is improving", "The store is likely going to close soon", "Mr. Chen is expanding the business", "The sale will bring lots of new customers"],
-                    correct: 1,
-                    explanation: "Decreasing customers over years, first-ever late rent payment, and a desperate 50% off sale all point to the store likely closing soon."
-                },
-                {
-                    passage: "The committee meeting had been scheduled for 2 PM. By 2:45, everyone had arrived except the chairman. The other members exchanged glances. Someone's phone buzzed—they looked at it and went pale. 'Turn on the news,' she said quietly.",
-                    question: "What can you INFER is most likely happening?",
-                    options: ["The chairman is stuck in traffic", "Something serious has happened to or involving the chairman", "The meeting has been cancelled", "The news is showing a weather report"],
-                    correct: 1,
-                    explanation: "The chairman being very late, exchanged glances, someone going pale after a notification, and urgency to check the news suggests something serious happened."
-                }
-            ]
+            context: {
+                easy: [
+                    {
+                        passage: "The <span class='highlight'>enormous</span> elephant was the biggest animal at the zoo. It was much larger than all the other animals.",
+                        question: "What does 'enormous' mean?",
+                        options: ["Very small", "Very big", "Very fast", "Very old"],
+                        correct: 1,
+                        explanation: "'Biggest' and 'much larger' tell us enormous means very big!"
+                    },
+                    {
+                        passage: "The puppy was so <span class='highlight'>exhausted</span> after playing all day that it fell asleep immediately.",
+                        question: "What does 'exhausted' mean?",
+                        options: ["Very hungry", "Very excited", "Very tired", "Very happy"],
+                        correct: 2,
+                        explanation: "Playing all day and falling asleep immediately shows exhausted means very tired!"
+                    },
+                    {
+                        passage: "The <span class='highlight'>frigid</span> winter air made everyone shiver and put on their warmest coats.",
+                        question: "What does 'frigid' mean?",
+                        options: ["Very cold", "Very warm", "Very windy", "Very dry"],
+                        correct: 0,
+                        explanation: "Shivering and needing warm coats tells us frigid means very cold!"
+                    }
+                ],
+                medium: [
+                    {
+                        passage: "The politician's <span class='highlight'>ambiguous</span> response frustrated the reporters. When asked directly whether he supported the new law, he gave a long answer that seemed to say both yes and no at the same time.",
+                        question: "What does 'ambiguous' mean?",
+                        options: ["Clear and direct", "Unclear or having multiple meanings", "Angry and hostile", "Short and simple"],
+                        correct: 1,
+                        explanation: "'Seemed to say both yes and no' and causing frustration shows ambiguous means unclear."
+                    },
+                    {
+                        passage: "Despite being a <span class='highlight'>novice</span> at chess, Maria beat several experienced players. Everyone was surprised that someone who had only learned three months ago could do so well.",
+                        question: "What is a 'novice'?",
+                        options: ["An expert", "A beginner", "A cheater", "A teacher"],
+                        correct: 1,
+                        explanation: "'Only learned three months ago' contrasted with 'experienced players' shows novice means beginner."
+                    },
+                    {
+                        passage: "The witness gave <span class='highlight'>contradictory</span> statements. First she said she was home all evening, but later mentioned stopping at the store around 8 PM.",
+                        question: "What does 'contradictory' mean?",
+                        options: ["Consistent", "Saying opposite things", "Very detailed", "Spoken quietly"],
+                        correct: 1,
+                        explanation: "Being 'home all evening' but also 'at the store' are opposite statements - that's contradictory!"
+                    }
+                ],
+                hard: [
+                    {
+                        passage: "The scientist's hypothesis was <span class='highlight'>corroborated</span> when three independent research teams conducted their own experiments and found the exact same results. This additional evidence convinced even the skeptics.",
+                        question: "What does 'corroborated' mean?",
+                        options: ["Disproven", "Ignored", "Supported or confirmed", "Changed"],
+                        correct: 2,
+                        explanation: "Finding 'exact same results' and 'convinced the skeptics' shows the hypothesis was supported/confirmed."
+                    },
+                    {
+                        passage: "The <span class='highlight'>unprecedented</span> flooding caught everyone off guard. No one alive had ever seen the river rise so high, and historical records showed nothing like it in 200 years.",
+                        question: "What does 'unprecedented' mean?",
+                        options: ["Expected and normal", "Never happened before", "Caused by humans", "Lasting a long time"],
+                        correct: 1,
+                        explanation: "'No one had ever seen' and 'nothing like it in 200 years' means unprecedented = never happened before."
+                    },
+                    {
+                        passage: "The medicine had an <span class='highlight'>adverse</span> effect on the patient. Instead of feeling better, she developed a severe rash, couldn't sleep, and felt more nauseated than before.",
+                        question: "What does 'adverse' mean?",
+                        options: ["Positive and healing", "Harmful or negative", "No effect", "Delayed"],
+                        correct: 1,
+                        explanation: "Developing a rash, can't sleep, and feeling worse are all negative outcomes - adverse means harmful."
+                    }
+                ]
+            },
+            main: {
+                easy: [
+                    {
+                        passage: "Dogs make great pets. They are loyal and love to play. Dogs can learn tricks and follow commands. They also protect their families.",
+                        question: "What is the MAIN IDEA?",
+                        options: ["Dogs can learn tricks", "Dogs make great pets", "Dogs protect families", "Dogs love to play"],
+                        correct: 1,
+                        explanation: "All the other points (loyal, play, tricks, protect) support the main idea that dogs make great pets!"
+                    },
+                    {
+                        passage: "It's important to brush your teeth every day. Brushing removes food and germs. It keeps your teeth healthy and white. It also prevents cavities.",
+                        question: "What is the MAIN IDEA?",
+                        options: ["Brushing removes food", "Cavities are bad", "Brushing teeth daily is important", "Teeth should be white"],
+                        correct: 2,
+                        explanation: "All the details about removing germs, health, and preventing cavities support WHY brushing daily is important!"
+                    },
+                    {
+                        passage: "Pizza is one of the most popular foods in America. Kids love it for lunch. Families often order it for dinner. You can find pizza restaurants everywhere.",
+                        question: "What is the MAIN IDEA?",
+                        options: ["Kids eat pizza for lunch", "Pizza is very popular", "Pizza restaurants exist", "Families eat dinner"],
+                        correct: 1,
+                        explanation: "Kids loving it, families ordering it, and restaurants everywhere all show pizza is very popular!"
+                    }
+                ],
+                medium: [
+                    {
+                        passage: "Dolphins are incredibly smart animals. They can learn tricks, recognize themselves in mirrors, and communicate using clicks and whistles. Scientists have found that dolphins can solve problems and remember things for a long time.",
+                        question: "What is the MAIN IDEA?",
+                        options: ["Dolphins do tricks", "Dolphins are very intelligent", "Scientists study dolphins", "Dolphins make sounds"],
+                        correct: 1,
+                        explanation: "Learning tricks, self-recognition, communication, problem-solving, and memory ALL support dolphins being intelligent!"
+                    },
+                    {
+                        passage: "Getting enough sleep is super important for kids. When you sleep, your body grows and repairs itself. Your brain uses sleep time to remember what you learned. Kids who don't sleep enough have trouble paying attention.",
+                        question: "What is the MAIN IDEA?",
+                        options: ["Kids need to pay attention", "The brain remembers during sleep", "Sleep is important for children", "Bodies repair during sleep"],
+                        correct: 2,
+                        explanation: "Growth, brain memory, and attention problems all support the main idea about sleep being important for kids!"
+                    },
+                    {
+                        passage: "Recycling helps protect our planet in many ways. When we recycle paper, we save trees. Recycling plastic keeps it out of the ocean. Recycling also saves energy because making new things from recycled materials uses less power.",
+                        question: "What is the MAIN IDEA?",
+                        options: ["Trees are important", "Recycling has many environmental benefits", "Plastic hurts oceans", "We should save energy"],
+                        correct: 1,
+                        explanation: "Saving trees, protecting oceans, and saving energy are all environmental BENEFITS of recycling!"
+                    }
+                ],
+                hard: [
+                    {
+                        passage: "The Industrial Revolution transformed society in ways that still affect us today. Factories replaced small workshops, drawing millions from farms to cities. While this created wealth, it also led to pollution and harsh working conditions. Child labor became common. Eventually, these problems sparked reform movements for workers' rights.",
+                        question: "What is the MAIN IDEA?",
+                        options: ["Factories replaced workshops", "The Industrial Revolution brought both progress and problems", "Child labor was common", "Reform movements helped workers"],
+                        correct: 1,
+                        explanation: "The passage discusses BOTH positive (wealth) and negative (pollution, child labor) effects - showing both progress AND problems."
+                    },
+                    {
+                        passage: "The human brain continues developing until around age 25, with the prefrontal cortex—responsible for decision-making and impulse control—being the last region to mature. This explains why teenagers often take risks that seem irrational: their emotional centers are fully developed, but their reasoning centers are still under construction.",
+                        question: "What is the MAIN IDEA?",
+                        options: ["The prefrontal cortex controls decisions", "Teenagers take irrational risks", "Brain development explains teenage behavior", "The brain stops developing at 25"],
+                        correct: 2,
+                        explanation: "The passage connects BRAIN DEVELOPMENT to why teenagers behave the way they do - that's the main point!"
+                    },
+                    {
+                        passage: "While many people view failure negatively, research shows it's essential for learning. Edison conducted thousands of failed experiments before the light bulb. Psychologist Carol Dweck found that children praised for effort become more resilient. Silicon Valley celebrates 'productive failure' as a path to breakthroughs.",
+                        question: "What is the MAIN IDEA?",
+                        options: ["Edison invented the light bulb", "Children should be praised", "Failure is valuable for learning and success", "Silicon Valley celebrates failure"],
+                        correct: 2,
+                        explanation: "Edison's experiments, Dweck's research, and Silicon Valley culture ALL support the main idea that failure is valuable!"
+                    }
+                ]
+            },
+            inference: {
+                easy: [
+                    {
+                        passage: "Sarah grabbed her umbrella before leaving the house. She looked up at the dark clouds in the sky.",
+                        question: "What can you INFER about the weather?",
+                        options: ["It's sunny", "It might rain soon", "It's snowing", "It's very hot"],
+                        correct: 1,
+                        explanation: "Umbrella + dark clouds = she expects rain!"
+                    },
+                    {
+                        passage: "Tommy's mom put candles on a cake. His friends were all wearing party hats and holding wrapped boxes.",
+                        question: "What can you INFER is happening?",
+                        options: ["A funeral", "A birthday party", "A wedding", "A regular dinner"],
+                        correct: 1,
+                        explanation: "Candles on cake + party hats + wrapped boxes = birthday party!"
+                    },
+                    {
+                        passage: "The dog wagged its tail and jumped up when it heard keys in the door.",
+                        question: "What can you INFER?",
+                        options: ["The dog is scared", "The dog is sick", "The dog's owner is coming home", "The dog is hungry"],
+                        correct: 2,
+                        explanation: "Wagging tail (happy) + keys in door = the owner is coming home!"
+                    }
+                ],
+                medium: [
+                    {
+                        passage: "Emma walked into the kitchen and saw flour on the counter, eggshells in the sink, and her little brother standing on a stool with chocolate on his face.",
+                        question: "What can you INFER happened?",
+                        options: ["Someone broke in", "Her brother was trying to bake something", "There was an earthquake", "Emma made a mess"],
+                        correct: 1,
+                        explanation: "Flour, eggs, chocolate, kid on stool = he was trying to cook or bake something!"
+                    },
+                    {
+                        passage: "Marcus kept looking at the clock. He tapped his foot and checked his phone again. When the doorbell finally rang, he jumped up and ran to answer it.",
+                        question: "What can you INFER about Marcus?",
+                        options: ["He was bored", "He was eagerly waiting for someone", "He was tired", "He was scared"],
+                        correct: 1,
+                        explanation: "Watching clock, tapping foot, checking phone, running to door = eagerly waiting!"
+                    },
+                    {
+                        passage: "The two candidates shook hands stiffly before the debate. Governor Wilson smiled for cameras, while Senator Park kept her expression neutral. Wilson frequently interrupted, and Park calmly said 'Let me finish' each time.",
+                        question: "What can you INFER about Senator Park's strategy?",
+                        options: ["She is unprepared", "She wants to appear calm while Wilson seems rude", "She agrees with Wilson", "She wants to end quickly"],
+                        correct: 1,
+                        explanation: "Staying neutral, calmly responding to interruptions = making Wilson look bad while appearing professional!"
+                    }
+                ],
+                hard: [
+                    {
+                        passage: "Dr. Martinez glanced at her watch for the third time in five minutes. She straightened papers on her desk, then rearranged them again. When her assistant announced Mr. Blackwell had arrived, she stood up so quickly her chair hit the wall.",
+                        question: "What can you INFER about Dr. Martinez?",
+                        options: ["She is bored", "She is nervous about meeting Mr. Blackwell", "She is angry at her assistant", "She doesn't care about the meeting"],
+                        correct: 1,
+                        explanation: "Checking watch repeatedly, fidgeting with papers, jumping up = nervous and anxious about this important meeting!"
+                    },
+                    {
+                        passage: "The old bookstore had survived chain stores in the 90s and online retailers in the 2000s. But Mr. Chen noticed fewer customers each year. Last month, he couldn't pay rent on time. Now he was putting 'Everything 50% Off' signs in the windows.",
+                        question: "What can you INFER about the bookstore's future?",
+                        options: ["Business is improving", "The store is likely closing soon", "Mr. Chen is expanding", "The sale will save it"],
+                        correct: 1,
+                        explanation: "Fewer customers, can't pay rent, desperate 50% off sale = the store is probably going to close."
+                    },
+                    {
+                        passage: "The committee meeting was scheduled for 2 PM. By 2:45, everyone had arrived except the chairman. Members exchanged glances. Someone's phone buzzed—they looked at it and went pale. 'Turn on the news,' she said quietly.",
+                        question: "What can you INFER?",
+                        options: ["The chairman is in traffic", "Something serious happened to or involving the chairman", "The meeting was cancelled", "There's a weather report"],
+                        correct: 1,
+                        explanation: "Chairman very late, exchanged glances, someone going PALE, urgency to check news = something serious happened!"
+                    }
+                ]
+            }
         };
 
         let currentGame = [];
         let currentIndex = 0;
         let points = 0;
         let streak = 0;
-        let correctCount = 0;
+        let totalCorrect = 0;
+        let totalWrong = 0;
         let selectedAnswer = null;
-        let usedQuestions = { context: [], main: [], inference: [] };
         let attempts = 0;
+        let currentDifficulty = 1; // 1=easy, 2=medium, 3=hard
+        let highestDifficulty = 1;
+        let currentCategory = 'all';
         const MAX_ATTEMPTS = 2;
+        const QUESTIONS_PER_GAME = 10;
 
-        function shuffleArray(arr) {
-            const shuffled = [...arr];
-            for (let i = shuffled.length - 1; i > 0; i--) {
-                const j = Math.floor(Math.random() * (i + 1));
-                [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
-            }
-            return shuffled;
+        function getDifficultyName(level) {
+            if (level <= 1) return 'Easy 🌱';
+            if (level <= 2) return 'Medium 🌿';
+            return 'Hard 🌳';
         }
 
-        function getRandomQuestions(type, count, exclude = []) {
-            const available = questions[type].filter(q => !exclude.includes(q));
-            return shuffleArray(available).slice(0, count);
+        function getDifficultyClass(level) {
+            if (level <= 1) return 'easy';
+            if (level <= 2) return 'medium';
+            return 'hard';
+        }
+
+        function getDifficultyColor(level) {
+            if (level <= 1) return '#4caf50';
+            if (level <= 2) return '#ff9800';
+            return '#f44336';
+        }
+
+        function updateDifficultyDisplay() {
+            const fill = document.getElementById('difficultyFill');
+            const label = document.getElementById('difficultyLabel');
+            const pct = (currentDifficulty / 3) * 100;
+            fill.style.width = pct + '%';
+            fill.style.background = getDifficultyColor(currentDifficulty);
+            label.textContent = 'Level: ' + getDifficultyName(currentDifficulty);
+            label.classList.add('level-up');
+            setTimeout(() => label.classList.remove('level-up'), 500);
+        }
+
+        function getQuestionForDifficulty(category) {
+            const diffKey = currentDifficulty <= 1 ? 'easy' : (currentDifficulty <= 2 ? 'medium' : 'hard');
+            let pool = [];
+            
+            if (category === 'all') {
+                pool = [
+                    ...questions.context[diffKey],
+                    ...questions.main[diffKey],
+                    ...questions.inference[diffKey]
+                ];
+            } else {
+                pool = [...questions[category][diffKey]];
+            }
+            
+            // Filter out already used questions
+            pool = pool.filter(q => !currentGame.includes(q));
+            
+            if (pool.length === 0) {
+                // If no questions at current difficulty, try adjacent
+                const fallbackKey = diffKey === 'hard' ? 'medium' : (diffKey === 'easy' ? 'medium' : 'easy');
+                if (category === 'all') {
+                    pool = [
+                        ...questions.context[fallbackKey],
+                        ...questions.main[fallbackKey],
+                        ...questions.inference[fallbackKey]
+                    ];
+                } else {
+                    pool = [...questions[category][fallbackKey]];
+                }
+                pool = pool.filter(q => !currentGame.includes(q));
+            }
+            
+            if (pool.length === 0) return null;
+            return pool[Math.floor(Math.random() * pool.length)];
         }
 
         function startGame(type) {
+            currentCategory = type;
             currentIndex = 0;
-            correctCount = 0;
+            totalCorrect = 0;
+            totalWrong = 0;
             selectedAnswer = null;
+            currentDifficulty = 1; // Start easy
+            highestDifficulty = 1;
+            currentGame = [];
             
-            if (type === 'all') {
-                // Mix it up: 3 from each category, shuffled
-                currentGame = [
-                    ...getRandomQuestions('context', 3, usedQuestions.context),
-                    ...getRandomQuestions('main', 3, usedQuestions.main),
-                    ...getRandomQuestions('inference', 2, usedQuestions.inference)
-                ];
-                currentGame = shuffleArray(currentGame);
-                
-                // Track used questions so next mix is different
-                currentGame.forEach(q => {
-                    if (questions.context.includes(q)) usedQuestions.context.push(q);
-                    if (questions.main.includes(q)) usedQuestions.main.push(q);
-                    if (questions.inference.includes(q)) usedQuestions.inference.push(q);
-                });
-                
-                // Reset if we've used most questions
-                if (usedQuestions.context.length >= 6) usedQuestions.context = [];
-                if (usedQuestions.main.length >= 5) usedQuestions.main = [];
-                if (usedQuestions.inference.length >= 6) usedQuestions.inference = [];
-            } else {
-                currentGame = shuffleArray([...questions[type]]).slice(0, 6);
-            }
+            // Pre-select first question
+            const firstQ = getQuestionForDifficulty(type);
+            if (firstQ) currentGame.push(firstQ);
+            
+            document.getElementById('correctCount').textContent = '0';
+            document.getElementById('wrongCount').textContent = '0';
+            updateDifficultyDisplay();
             
             document.getElementById('menuCard').classList.add('hidden');
             document.getElementById('completeCard').classList.add('hidden');
@@ -327,13 +456,33 @@
         }
 
         function showQuestion() {
+            if (currentIndex >= QUESTIONS_PER_GAME) {
+                showComplete();
+                return;
+            }
+            
+            // Get question for current difficulty if not already selected
+            if (!currentGame[currentIndex]) {
+                const q = getQuestionForDifficulty(currentCategory);
+                if (q) currentGame.push(q);
+                else {
+                    showComplete();
+                    return;
+                }
+            }
+            
             const q = currentGame[currentIndex];
             const type = getQuestionType(q);
+            const diff = getQuestionDifficulty(q);
             
             const badge = document.getElementById('skillBadge');
             badge.className = 'skill-badge skill-' + type;
             badge.textContent = type === 'context' ? '🔍 Context Clues' : 
                                type === 'main' ? '📝 Main Idea' : '🧠 Inference';
+            
+            const diffBadge = document.getElementById('diffBadge');
+            diffBadge.className = 'diff-badge diff-' + diff;
+            diffBadge.textContent = diff.charAt(0).toUpperCase() + diff.slice(1);
             
             document.getElementById('passage').innerHTML = q.passage;
             document.getElementById('question').textContent = q.question;
@@ -355,9 +504,21 @@
         }
 
         function getQuestionType(q) {
-            if (questions.context.includes(q)) return 'context';
-            if (questions.main.includes(q)) return 'main';
-            return 'inference';
+            for (const diff of ['easy', 'medium', 'hard']) {
+                if (questions.context[diff].includes(q)) return 'context';
+                if (questions.main[diff].includes(q)) return 'main';
+                if (questions.inference[diff].includes(q)) return 'inference';
+            }
+            return 'context';
+        }
+
+        function getQuestionDifficulty(q) {
+            for (const type of ['context', 'main', 'inference']) {
+                if (questions[type].easy.includes(q)) return 'easy';
+                if (questions[type].medium.includes(q)) return 'medium';
+                if (questions[type].hard.includes(q)) return 'hard';
+            }
+            return 'easy';
         }
 
         function selectOption(index) {
@@ -368,31 +529,38 @@
             const isCorrect = index === q.correct;
             
             attempts++;
-            
-            // Mark this option
             options[index].classList.add('selected');
             
             if (isCorrect) {
-                // Correct answer!
                 selectedAnswer = index;
                 options[index].classList.add('correct');
+                
+                totalCorrect++;
+                document.getElementById('correctCount').textContent = totalCorrect;
                 
                 const feedback = document.getElementById('feedback');
                 const feedbackTitle = document.getElementById('feedbackTitle');
                 const feedbackText = document.getElementById('feedbackText');
                 
-                correctCount++;
                 if (attempts === 1) {
-                    // First try - full points
                     streak++;
                     const bonus = streak >= 3 ? 25 : 15;
                     points += bonus;
-                    feedbackTitle.textContent = streak >= 3 ? '🔥 Amazing! Streak Bonus!' : '✅ Correct!';
+                    
+                    // Increase difficulty on streak
+                    if (streak >= 2 && currentDifficulty < 3) {
+                        currentDifficulty = Math.min(3, currentDifficulty + 0.5);
+                        if (currentDifficulty > highestDifficulty) highestDifficulty = currentDifficulty;
+                        updateDifficultyDisplay();
+                        feedbackTitle.textContent = '🚀 Level Up! ' + (streak >= 3 ? 'Streak Bonus!' : 'Correct!');
+                    } else {
+                        feedbackTitle.textContent = streak >= 3 ? '🔥 Streak Bonus!' : '✅ Correct!';
+                    }
                 } else {
-                    // Second try - partial points, keep streak
                     points += 8;
-                    feedbackTitle.textContent = '✅ Got it on the second try! (+8)';
+                    feedbackTitle.textContent = '✅ Got it on second try! (+8)';
                 }
+                
                 feedbackText.textContent = q.explanation;
                 feedback.className = 'feedback correct';
                 feedback.style.display = 'block';
@@ -401,23 +569,29 @@
                 document.getElementById('nextBtn').classList.remove('hidden');
                 
             } else {
-                // Wrong answer
                 options[index].classList.add('wrong');
                 options[index].style.opacity = '0.5';
-                options[index].onclick = null; // Disable this option
+                options[index].onclick = null;
                 
                 if (attempts >= MAX_ATTEMPTS) {
-                    // Out of tries - show correct answer
                     selectedAnswer = index;
                     options[q.correct].classList.add('correct');
+                    
+                    totalWrong++;
+                    document.getElementById('wrongCount').textContent = totalWrong;
+                    
+                    // Decrease difficulty on wrong
+                    streak = 0;
+                    if (currentDifficulty > 1) {
+                        currentDifficulty = Math.max(1, currentDifficulty - 0.5);
+                        updateDifficultyDisplay();
+                    }
                     
                     const feedback = document.getElementById('feedback');
                     const feedbackTitle = document.getElementById('feedbackTitle');
                     const feedbackText = document.getElementById('feedbackText');
                     
-                    // Only lose 1 streak point, not all
-                    streak = Math.max(0, streak - 1);
-                    feedbackTitle.textContent = '❌ Not this time!';
+                    feedbackTitle.textContent = '📉 Not this time - difficulty adjusted!';
                     feedbackText.textContent = q.explanation;
                     feedback.className = 'feedback wrong';
                     feedback.style.display = 'block';
@@ -425,13 +599,12 @@
                     document.getElementById('streak').textContent = streak;
                     document.getElementById('nextBtn').classList.remove('hidden');
                 } else {
-                    // First wrong - give another chance
                     const feedback = document.getElementById('feedback');
                     const feedbackTitle = document.getElementById('feedbackTitle');
                     const feedbackText = document.getElementById('feedbackText');
                     
-                    feedbackTitle.textContent = '🤔 Try again! One more guess...';
-                    feedbackText.textContent = 'That\'s not it. Think about the clues in the passage!';
+                    feedbackTitle.textContent = '🤔 Try again!';
+                    feedbackText.textContent = 'Not quite - you have one more guess!';
                     feedback.className = 'feedback wrong';
                     feedback.style.display = 'block';
                 }
@@ -440,25 +613,26 @@
 
         function nextQuestion() {
             currentIndex++;
-            if (currentIndex >= currentGame.length) {
-                showComplete();
-            } else {
-                showQuestion();
-            }
+            showQuestion();
         }
 
         function showComplete() {
             document.getElementById('gameCard').classList.add('hidden');
             document.getElementById('completeCard').classList.remove('hidden');
             
-            document.getElementById('finalScore').textContent = `${correctCount}/${currentGame.length}`;
+            const total = totalCorrect + totalWrong;
+            document.getElementById('finalScore').textContent = `${totalCorrect}/${total}`;
+            document.getElementById('finalCorrect').textContent = totalCorrect;
+            document.getElementById('finalWrong').textContent = totalWrong;
+            document.getElementById('finalAccuracy').textContent = total > 0 ? Math.round((totalCorrect / total) * 100) : 0;
+            document.getElementById('finalLevel').textContent = getDifficultyName(highestDifficulty);
             
-            const pct = correctCount / currentGame.length;
+            const pct = total > 0 ? totalCorrect / total : 0;
             let msg = '';
             if (pct === 1) msg = "🌟 PERFECT! You're a Reading Master!";
-            else if (pct >= 0.8) msg = "🎉 Excellent work! You really know your stuff!";
-            else if (pct >= 0.6) msg = "👍 Good effort! Keep practicing to improve!";
-            else msg = "💪 Keep trying! Practice makes perfect!";
+            else if (pct >= 0.8) msg = "🎉 Excellent work! Keep it up!";
+            else if (pct >= 0.6) msg = "👍 Good effort! Practice makes perfect!";
+            else msg = "💪 Keep trying! You'll improve!";
             
             document.getElementById('finalMessage').textContent = msg;
         }
@@ -467,6 +641,10 @@
             document.getElementById('completeCard').classList.add('hidden');
             document.getElementById('gameCard').classList.add('hidden');
             document.getElementById('menuCard').classList.remove('hidden');
+            points = 0;
+            streak = 0;
+            document.getElementById('points').textContent = '0';
+            document.getElementById('streak').textContent = '0';
         }
     </script>
 </body>
