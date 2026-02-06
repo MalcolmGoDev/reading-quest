@@ -12,126 +12,44 @@
             min-height: 100vh;
             padding: 20px;
         }
-        .container {
-            max-width: 700px;
-            margin: 0 auto;
-        }
-        .header {
-            text-align: center;
-            color: white;
-            margin-bottom: 20px;
-        }
+        .container { max-width: 700px; margin: 0 auto; }
+        .header { text-align: center; color: white; margin-bottom: 20px; }
         .header h1 { font-size: 2.5em; margin-bottom: 10px; }
-        .stats {
-            display: flex;
-            justify-content: center;
-            gap: 30px;
-            font-size: 1.2em;
-        }
+        .stats { display: flex; justify-content: center; gap: 30px; font-size: 1.2em; }
         .stat { background: rgba(255,255,255,0.2); padding: 8px 20px; border-radius: 20px; }
-        .card {
-            background: white;
-            border-radius: 20px;
-            padding: 30px;
-            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
-        }
-        .skill-badge {
-            display: inline-block;
-            padding: 5px 15px;
-            border-radius: 15px;
-            font-size: 0.9em;
-            font-weight: bold;
-            margin-bottom: 15px;
-        }
+        .card { background: white; border-radius: 20px; padding: 30px; box-shadow: 0 10px 40px rgba(0,0,0,0.2); }
+        .skill-badge { display: inline-block; padding: 5px 15px; border-radius: 15px; font-size: 0.9em; font-weight: bold; margin-bottom: 15px; }
         .skill-context { background: #e3f2fd; color: #1565c0; }
         .skill-main { background: #f3e5f5; color: #7b1fa2; }
         .skill-inference { background: #e8f5e9; color: #2e7d32; }
-        .passage {
-            background: #f8f9fa;
-            padding: 20px;
-            border-radius: 10px;
-            margin-bottom: 20px;
-            line-height: 1.8;
-            font-size: 1.1em;
-        }
-        .passage .highlight {
-            background: #fff3cd;
-            padding: 2px 5px;
-            border-radius: 3px;
-        }
-        .question {
-            font-size: 1.2em;
-            font-weight: 600;
-            margin-bottom: 20px;
-            color: #333;
-        }
-        .options {
-            display: flex;
-            flex-direction: column;
-            gap: 12px;
-        }
-        .option {
-            padding: 15px 20px;
-            border: 3px solid #e0e0e0;
-            border-radius: 12px;
-            cursor: pointer;
-            transition: all 0.2s;
-            font-size: 1.1em;
-        }
+        .passage { background: #f8f9fa; padding: 20px; border-radius: 10px; margin-bottom: 20px; line-height: 1.8; font-size: 1.1em; }
+        .passage .highlight { background: #fff3cd; padding: 2px 5px; border-radius: 3px; }
+        .question { font-size: 1.2em; font-weight: 600; margin-bottom: 20px; color: #333; }
+        .options { display: flex; flex-direction: column; gap: 12px; }
+        .option { padding: 15px 20px; border: 3px solid #e0e0e0; border-radius: 12px; cursor: pointer; transition: all 0.2s; font-size: 1.1em; }
         .option:hover { border-color: #667eea; background: #f5f5ff; }
         .option.selected { border-color: #667eea; background: #e8eaff; }
         .option.correct { border-color: #4caf50; background: #e8f5e9; }
         .option.wrong { border-color: #f44336; background: #ffebee; }
-        .btn {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: white;
-            border: none;
-            padding: 15px 40px;
-            font-size: 1.2em;
-            border-radius: 30px;
-            cursor: pointer;
-            margin-top: 20px;
-            transition: transform 0.2s;
-        }
+        .btn { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border: none; padding: 15px 40px; font-size: 1.2em; border-radius: 30px; cursor: pointer; margin-top: 20px; transition: transform 0.2s; }
         .btn:hover { transform: scale(1.05); }
         .btn:disabled { opacity: 0.5; cursor: not-allowed; }
-        .feedback {
-            padding: 20px;
-            border-radius: 10px;
-            margin-top: 20px;
-            font-size: 1.1em;
-            display: none;
-        }
+        .feedback { padding: 20px; border-radius: 10px; margin-top: 20px; font-size: 1.1em; display: none; }
         .feedback.correct { background: #e8f5e9; color: #2e7d32; }
         .feedback.wrong { background: #ffebee; color: #c62828; }
         .feedback h3 { margin-bottom: 10px; }
-        .menu {
-            display: flex;
-            flex-direction: column;
-            gap: 15px;
-            text-align: center;
-        }
-        .menu-btn {
-            padding: 25px;
-            border: none;
-            border-radius: 15px;
-            font-size: 1.3em;
-            cursor: pointer;
-            transition: transform 0.2s;
-        }
+        .menu { display: flex; flex-direction: column; gap: 15px; text-align: center; }
+        .menu-btn { padding: 25px; border: none; border-radius: 15px; font-size: 1.3em; cursor: pointer; transition: transform 0.2s; }
         .menu-btn:hover { transform: scale(1.03); }
         .menu-btn.context { background: #e3f2fd; color: #1565c0; }
         .menu-btn.main { background: #f3e5f5; color: #7b1fa2; }
         .menu-btn.inference { background: #e8f5e9; color: #2e7d32; }
         .menu-btn.all { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; }
-        .streak { font-size: 1.5em; }
-        .complete {
-            text-align: center;
-            padding: 40px;
-        }
+        .complete { text-align: center; padding: 40px; }
         .complete h2 { font-size: 2em; margin-bottom: 20px; color: #667eea; }
         .complete .score { font-size: 3em; margin: 20px 0; }
         .hidden { display: none; }
+        .difficulty { font-size: 0.8em; color: #666; margin-top: 5px; }
     </style>
 </head>
 <body>
@@ -140,7 +58,7 @@
             <h1>📚 Reading Quest</h1>
             <div class="stats">
                 <div class="stat">⭐ Points: <span id="points">0</span></div>
-                <div class="stat" id="streakStat">🔥 Streak: <span id="streak">0</span></div>
+                <div class="stat">🔥 Streak: <span id="streak">0</span></div>
             </div>
         </div>
 
@@ -150,7 +68,7 @@
                 <button class="menu-btn context" onclick="startGame('context')">🔍 Context Clues</button>
                 <button class="menu-btn main" onclick="startGame('main')">📝 Main Idea</button>
                 <button class="menu-btn inference" onclick="startGame('inference')">🧠 Inferences</button>
-                <button class="menu-btn all" onclick="startGame('all')">🌟 Mix It Up!</button>
+                <button class="menu-btn all" onclick="startGame('all')">🌟 Mix It Up! (8 Questions)</button>
             </div>
         </div>
 
@@ -182,113 +100,169 @@
         const questions = {
             context: [
                 {
-                    passage: "The <span class='highlight'>famished</span> dog gobbled up every last bit of food in his bowl and then looked around for more.",
-                    question: "What does 'famished' most likely mean?",
-                    options: ["Very tired", "Extremely hungry", "Really happy", "Kind of bored"],
+                    passage: "The politician's <span class='highlight'>ambiguous</span> response frustrated the reporters. When asked directly whether he supported the new law, he gave a long answer that seemed to say both yes and no at the same time, leaving everyone more confused than before.",
+                    question: "What does 'ambiguous' most likely mean?",
+                    options: ["Clear and direct", "Unclear or having multiple meanings", "Angry and hostile", "Short and simple"],
                     correct: 1,
-                    explanation: "The clue is that the dog 'gobbled up every last bit' and wanted more - that shows extreme hunger!"
+                    explanation: "The clues are: 'seemed to say both yes and no' and 'leaving everyone more confused' - ambiguous means unclear or open to multiple interpretations."
                 },
                 {
-                    passage: "Maya was feeling <span class='highlight'>anxious</span> about her presentation. Her hands were sweaty, her heart was racing, and she couldn't stop checking her notes.",
-                    question: "What does 'anxious' mean in this passage?",
-                    options: ["Excited and happy", "Worried and nervous", "Calm and relaxed", "Angry and upset"],
+                    passage: "Despite being a <span class='highlight'>novice</span> at chess, Maria managed to beat several experienced players in the tournament. Everyone was surprised that someone who had only learned the game three months ago could perform so well against veterans.",
+                    question: "Based on the context, what is a 'novice'?",
+                    options: ["An expert or master", "A beginner or newcomer", "A cheater", "A teacher"],
                     correct: 1,
-                    explanation: "Sweaty hands, racing heart, and checking notes over and over are all signs of being worried and nervous!"
+                    explanation: "'Only learned the game three months ago' and being contrasted with 'experienced players' and 'veterans' shows that a novice is a beginner."
                 },
                 {
-                    passage: "The ancient castle was <span class='highlight'>dilapidated</span>. The roof had holes, the walls were crumbling, and weeds grew through cracks in the floor.",
-                    question: "Based on context clues, 'dilapidated' means:",
-                    options: ["Brand new", "Falling apart", "Very beautiful", "Extremely large"],
-                    correct: 1,
-                    explanation: "Holes in the roof, crumbling walls, and weeds through cracks all describe something falling apart!"
+                    passage: "The scientist's hypothesis was <span class='highlight'>corroborated</span> when three independent research teams conducted their own experiments and found the exact same results. This additional evidence convinced even the skeptics.",
+                    question: "What does 'corroborated' mean?",
+                    options: ["Disproven or rejected", "Ignored completely", "Supported or confirmed", "Changed or modified"],
+                    correct: 2,
+                    explanation: "Finding 'the exact same results' and 'additional evidence convinced the skeptics' indicates the hypothesis was supported/confirmed."
                 },
                 {
-                    passage: "Unlike his <span class='highlight'>timid</span> sister who hid behind their mom, Jake boldly walked up to the big dog and started petting it.",
-                    question: "What does 'timid' mean?",
-                    options: ["Brave", "Shy and fearful", "Loud", "Fast"],
-                    correct: 1,
-                    explanation: "'Unlike' tells us timid is the opposite of bold. Someone who hides is shy and fearful!"
+                    passage: "The treaty between the two nations was meant to be <span class='highlight'>mutually beneficial</span>, with both countries agreeing to reduce tariffs so their citizens could buy goods from each other at lower prices. Neither side would gain an advantage over the other.",
+                    question: "What does 'mutually beneficial' mean?",
+                    options: ["Helpful to only one side", "Harmful to both sides", "Helpful to both sides", "Having no effect"],
+                    correct: 2,
+                    explanation: "'Both countries agreeing' and 'neither side would gain an advantage over the other' shows that mutually beneficial means helpful to both sides equally."
                 },
                 {
-                    passage: "The comedian's jokes were so <span class='highlight'>hilarious</span> that the entire audience was laughing until their stomachs hurt.",
-                    question: "What does 'hilarious' mean?",
-                    options: ["Very sad", "Extremely funny", "Kind of boring", "Really scary"],
+                    passage: "The <span class='highlight'>unprecedented</span> flooding caught everyone off guard. No one alive had ever seen the river rise so high, and the historical records showed nothing like it in the past 200 years of documentation.",
+                    question: "What does 'unprecedented' mean?",
+                    options: ["Expected and normal", "Never having happened before", "Caused by humans", "Lasting a long time"],
                     correct: 1,
-                    explanation: "If everyone is laughing until their stomachs hurt, the jokes must be extremely funny!"
+                    explanation: "'No one alive had ever seen' and 'nothing like it in the past 200 years' clearly indicates unprecedented means never having happened before."
+                },
+                {
+                    passage: "The witness gave <span class='highlight'>contradictory</span> statements to the police. First she said she was at home all evening, but later she mentioned stopping at the grocery store around 8 PM. The detective noticed these inconsistencies immediately.",
+                    question: "What does 'contradictory' mean?",
+                    options: ["Consistent and matching", "Saying opposite or conflicting things", "Very detailed", "Spoken quietly"],
+                    correct: 1,
+                    explanation: "Saying she was 'at home all evening' but also 'at the grocery store' are conflicting statements - contradictory means saying opposite things."
+                },
+                {
+                    passage: "The medicine had an <span class='highlight'>adverse</span> effect on the patient. Instead of feeling better, she developed a severe rash, couldn't sleep, and felt more nauseated than before taking it.",
+                    question: "Based on context clues, 'adverse' means:",
+                    options: ["Positive and healing", "Harmful or negative", "No effect at all", "Delayed"],
+                    correct: 1,
+                    explanation: "Developing a rash, can't sleep, and feeling more nauseated are all negative outcomes - adverse means harmful or negative."
+                },
+                {
+                    passage: "The explorers found themselves in <span class='highlight'>uncharted</span> territory. Their maps showed nothing beyond this point, and the local guides admitted they had never ventured this far into the jungle before.",
+                    question: "What does 'uncharted' mean?",
+                    options: ["Well-mapped and familiar", "Not mapped or explored", "Dangerous", "Protected by law"],
+                    correct: 1,
+                    explanation: "'Maps showed nothing beyond this point' and 'never ventured this far' indicate uncharted means not mapped or explored before."
                 }
             ],
             main: [
                 {
-                    passage: "Dolphins are incredibly smart animals. They can learn tricks, recognize themselves in mirrors, and even communicate with each other using clicks and whistles. Scientists have found that dolphins can solve problems and remember things for a long time. Some dolphins have even been taught to understand human hand signals!",
+                    passage: "The Industrial Revolution transformed society in ways that still affect us today. Factories replaced small workshops, drawing millions of people from farms to cities. While this shift created wealth and new products, it also led to overcrowded cities, pollution, and harsh working conditions. Child labor became common as factory owners sought cheap workers. Eventually, these problems sparked reform movements that fought for workers' rights, environmental protection, and mandatory education.",
                     question: "What is the MAIN IDEA of this passage?",
-                    options: ["Dolphins can do tricks", "Dolphins are very intelligent creatures", "Scientists study dolphins", "Dolphins make clicking sounds"],
+                    options: ["Factories replaced workshops during the Industrial Revolution", "The Industrial Revolution brought both progress and serious social problems", "Child labor was common in factories", "Reform movements helped workers"],
                     correct: 1,
-                    explanation: "While the passage mentions tricks, sounds, and scientists, ALL of these examples support the main idea that dolphins are intelligent!"
+                    explanation: "The passage discusses multiple effects—both positive (wealth, products) and negative (pollution, harsh conditions, child labor)—showing the main idea is about both progress AND problems."
                 },
                 {
-                    passage: "Getting enough sleep is super important for kids. When you sleep, your body grows and repairs itself. Your brain also uses sleep time to remember everything you learned that day. Kids who don't get enough sleep often have trouble paying attention in school and may get sick more often.",
+                    passage: "Scientists have discovered that trees communicate with each other through an underground network of fungi called the 'Wood Wide Web.' Through this network, older trees share nutrients with younger seedlings, trees warn neighbors about insect attacks by sending chemical signals, and dying trees transfer their resources to nearby plants. This challenges our view of forests as collections of individual trees competing for resources.",
                     question: "What is the MAIN IDEA of this passage?",
-                    options: ["Kids need to pay attention in school", "Your brain remembers things while sleeping", "Sleep is very important for children's health", "Getting sick is bad"],
+                    options: ["Fungi grow underground in forests", "Trees compete for resources", "Trees communicate and cooperate through underground fungal networks", "Scientists study forests"],
                     correct: 2,
-                    explanation: "The passage gives many reasons (growth, memory, attention, health) to support the main idea that sleep is important!"
+                    explanation: "Every detail—sharing nutrients, warning about attacks, transferring resources—supports the main idea that trees communicate and cooperate through the fungal network."
                 },
                 {
-                    passage: "Video games aren't just for fun—they can actually help you learn! Strategy games can improve problem-solving skills. Action games can make your reflexes faster. Some games even teach history, math, or science. Of course, it's still important to balance gaming with other activities.",
+                    passage: "The placebo effect demonstrates the remarkable power of the mind over the body. In clinical trials, patients who receive fake treatments—sugar pills or saline injections—often show real improvement in their symptoms. Brain scans reveal that placebos can trigger the release of natural painkillers. Even when patients know they're receiving a placebo, some still experience benefits. This suggests that belief, expectation, and the ritual of treatment itself can activate the body's healing mechanisms.",
                     question: "What is the MAIN IDEA?",
-                    options: ["Action games are the best", "Video games can be educational", "Kids play too many video games", "Math is found in video games"],
-                    correct: 1,
-                    explanation: "The passage lists different ways games help you learn, supporting the main idea that games can be educational!"
-                },
-                {
-                    passage: "Recycling helps protect our planet in many ways. When we recycle paper, we save trees from being cut down. Recycling plastic keeps it out of the ocean where it can hurt sea animals. Recycling also saves energy because making new things from recycled materials uses less power than starting from scratch.",
-                    question: "What is the MAIN IDEA of this passage?",
-                    options: ["Trees are important", "Recycling has many benefits for the environment", "Plastic hurts sea animals", "We should save energy"],
-                    correct: 1,
-                    explanation: "The passage gives multiple examples (trees, oceans, energy) to support the main idea about recycling's benefits!"
-                },
-                {
-                    passage: "Honeybees are some of the hardest workers in nature. A single bee might visit thousands of flowers in one day! The bees bring nectar back to the hive where other bees turn it into honey. Bees also do a special dance to tell other bees where to find the best flowers. Without bees, many of our favorite fruits and vegetables couldn't grow.",
-                    question: "What is the MAIN IDEA?",
-                    options: ["Bees make honey", "Bees visit flowers", "Honeybees are very hard-working and important", "Bees do dances"],
+                    options: ["Sugar pills can cure diseases", "Clinical trials use fake treatments", "The mind has significant power to influence physical healing", "Brain scans show painkiller release"],
                     correct: 2,
-                    explanation: "All the details about visiting flowers, making honey, dancing, and helping plants grow support the main idea about how hardworking and important bees are!"
+                    explanation: "All the examples—improvement from fake treatments, brain releasing painkillers, belief activating healing—support the main idea about the mind's power over physical health."
+                },
+                {
+                    passage: "Many people assume that the Great Wall of China is visible from space, but this is actually a myth. While the wall is incredibly long—over 13,000 miles—it's only about 15-30 feet wide, making it too narrow to see from orbit with the naked eye. Astronauts have confirmed they cannot see it without special equipment. City lights and highways, which are much wider, are actually easier to spot from space than the ancient wall.",
+                    question: "What is the MAIN IDEA of this passage?",
+                    options: ["The Great Wall is over 13,000 miles long", "The Great Wall cannot actually be seen from space with the naked eye", "Astronauts have special equipment", "Highways are visible from space"],
+                    correct: 1,
+                    explanation: "The passage is structured to debunk a common myth, making the main idea that the wall cannot be seen from space—everything else supports this point."
+                },
+                {
+                    passage: "Invasive species cost the United States an estimated $120 billion annually in damages and control efforts. Zebra mussels clog water pipes and damage boat engines. Asian carp threaten to devastate Great Lakes fisheries. Kudzu vines smother native plants across the Southeast. These organisms, introduced intentionally or accidentally from other regions, thrive because they have no natural predators in their new environment. Once established, they're nearly impossible to eradicate completely.",
+                    question: "What is the MAIN IDEA?",
+                    options: ["Zebra mussels damage boat engines", "Invasive species cause massive economic and ecological damage", "Asian carp live in the Great Lakes", "Kudzu grows in the Southeast"],
+                    correct: 1,
+                    explanation: "The $120 billion cost, multiple examples of damage, and explanation of why they're harmful all support the main idea about invasive species causing massive damage."
+                },
+                {
+                    passage: "The human brain continues developing until around age 25, with the prefrontal cortex—responsible for decision-making, impulse control, and understanding consequences—being the last region to mature. This explains why teenagers often take risks that seem irrational to adults: their emotional centers are fully developed, but their reasoning centers are still under construction. Understanding this biology has implications for education, parenting, and even juvenile justice policy.",
+                    question: "What is the MAIN IDEA?",
+                    options: ["The prefrontal cortex controls decisions", "Teenagers take irrational risks", "The brain's ongoing development explains teenage behavior and has important implications", "The brain stops developing at 25"],
+                    correct: 2,
+                    explanation: "The passage connects brain development to teenage behavior AND its implications for policy—the main idea encompasses both the science and its significance."
+                },
+                {
+                    passage: "While many people view failure negatively, research shows it's essential for learning and innovation. Thomas Edison famously conducted thousands of failed experiments before inventing the light bulb. Psychologist Carol Dweck's research demonstrates that children who are praised for effort rather than intelligence become more resilient and willing to tackle challenges. Silicon Valley companies even celebrate 'productive failure' as a path to breakthrough ideas. The key is treating failures as data—information about what doesn't work.",
+                    question: "What is the MAIN IDEA?",
+                    options: ["Thomas Edison invented the light bulb", "Children should be praised for effort", "Failure is a valuable and necessary part of learning and success", "Silicon Valley celebrates failure"],
+                    correct: 2,
+                    explanation: "Edison's experiments, Dweck's research, and Silicon Valley culture all serve as examples supporting the main idea that failure is valuable for learning and success."
                 }
             ],
             inference: [
                 {
-                    passage: "Emma walked into the kitchen and saw flour all over the counter, eggshells in the sink, and her little brother standing on a stool with chocolate on his face. 'What's going on here?' she asked.",
-                    question: "What can you INFER about what happened?",
-                    options: ["Someone broke into the house", "Her brother was trying to cook or bake something", "There was an earthquake", "Emma made a mess"],
+                    passage: "Dr. Martinez glanced at her watch for the third time in five minutes. She straightened the papers on her desk, then rearranged them again. When her assistant announced that Mr. Blackwell had arrived, she stood up so quickly that her chair rolled back and hit the wall.",
+                    question: "What can you INFER about how Dr. Martinez is feeling?",
+                    options: ["She is bored and tired", "She is nervous or anxious about meeting Mr. Blackwell", "She is angry at her assistant", "She doesn't care about the meeting"],
                     correct: 1,
-                    explanation: "Flour, eggs, chocolate, and a kid on a stool all suggest someone was trying to bake something—probably her little brother!"
+                    explanation: "Checking her watch repeatedly, fidgeting with papers, and jumping up quickly all suggest she's nervous or anxious about this meeting—Mr. Blackwell must be important."
                 },
                 {
-                    passage: "Marcus kept looking at the clock on the wall. He tapped his foot and checked his phone again. When the doorbell finally rang, he jumped up and ran to answer it.",
-                    question: "What can you INFER about Marcus?",
-                    options: ["He was bored", "He was waiting for someone or something", "He was tired", "He was scared"],
+                    passage: "The restaurant had won three Michelin stars. Reservations required booking months in advance. Yet as James studied the menu, he noticed there were no prices listed anywhere. He swallowed hard and loosened his tie.",
+                    question: "What can you INFER about the restaurant?",
+                    options: ["The food is low quality", "The restaurant is extremely expensive", "The menu is printed incorrectly", "James has been there many times"],
                     correct: 1,
-                    explanation: "Watching the clock, tapping his foot, checking his phone, and running to the door all show he was eagerly waiting for someone!"
+                    explanation: "Michelin stars indicate prestige, long wait for reservations suggests demand, and no prices (plus James's nervous reaction) strongly imply it's extremely expensive."
                 },
                 {
-                    passage: "Sarah put on her helmet, knee pads, and elbow pads. She stood at the top of the hill, took a deep breath, and pushed off.",
-                    question: "What is Sarah most likely about to do?",
-                    options: ["Go swimming", "Ride a bike or skateboard down the hill", "Play basketball", "Take a test"],
+                    passage: "The email from the principal asked all teachers to attend an emergency faculty meeting at 3 PM. When they arrived, they noticed the superintendent was also present, along with two people in suits they didn't recognize. The principal's hands were shaking as she approached the podium.",
+                    question: "What can you INFER about the situation?",
+                    options: ["The school is planning a party", "Something serious or potentially bad is about to be announced", "The teachers are getting raises", "The meeting is about a new student"],
                     correct: 1,
-                    explanation: "Helmet, knee pads, elbow pads, and pushing off down a hill suggest she's skating or biking!"
+                    explanation: "'Emergency meeting,' superintendent and unknown suited people present, and the principal's shaking hands all suggest serious, potentially bad news."
                 },
                 {
-                    passage: "The lights in the stadium went dark. Thousands of people held up their phones with flashlights on. Then the first guitar chord echoed through the speakers and everyone screamed.",
-                    question: "What can you INFER is happening?",
-                    options: ["There's a power outage", "A concert is about to start", "A movie is beginning", "People are looking for something"],
+                    passage: "After 27 years at the company, Robert packed the few personal items from his desk into a small box: a photo of his grandchildren, his World's Best Dad mug, and the pen set his team had given him for his 20th anniversary. He took one last look around the office, turned off the light, and closed the door quietly behind him.",
+                    question: "What is most likely happening to Robert?",
+                    options: ["He's going on vacation", "He's retiring or leaving the company for good", "He's moving to a different office", "He's taking items home temporarily"],
                     correct: 1,
-                    explanation: "Stadium, phones as lights, guitar, and screaming fans—this is definitely a concert starting!"
+                    explanation: "27 years, taking ALL personal items, 'one last look,' turning off the light, and closing the door quietly all suggest a permanent departure—likely retirement."
                 },
                 {
-                    passage: "Grandma's eyes got watery as she looked at the old photograph. She smiled softly and whispered, 'I remember this day like it was yesterday.'",
-                    question: "What can you INFER about how Grandma is feeling?",
-                    options: ["Angry about the past", "Nostalgic and emotional about happy memories", "Confused about who's in the photo", "Bored with the picture"],
+                    passage: "The two candidates shook hands stiffly before the debate. Governor Wilson smiled broadly for the cameras, while Senator Park kept her expression neutral. During the debate, Wilson frequently interrupted Park, who responded by simply saying 'Let me finish' and continuing her point without raising her voice.",
+                    question: "What can you INFER about Senator Park's debate strategy?",
+                    options: ["She is unprepared and confused", "She is trying to appear calm and controlled while making Wilson seem rude", "She agrees with everything Wilson says", "She wants to end the debate quickly"],
                     correct: 1,
-                    explanation: "Watery eyes, soft smile, and remembering clearly suggest she's feeling nostalgic—fondly remembering the past!"
+                    explanation: "Staying neutral, not reacting to interruptions, calmly saying 'let me finish'—Park is strategically appearing composed while Wilson's interruptions make him look bad."
+                },
+                {
+                    passage: "Mom looked at the dent in the car, then at the mailbox lying in the yard, then back at her son. Tyler couldn't meet her eyes. His hands were still gripping the car keys so tightly his knuckles had turned white.",
+                    question: "What can you INFER happened?",
+                    options: ["Someone else hit the mailbox", "A storm knocked down the mailbox", "Tyler accidentally hit the mailbox with the car", "Tyler found the mailbox already knocked down"],
+                    correct: 2,
+                    explanation: "The dent, fallen mailbox, Tyler's inability to meet his mom's eyes, and white-knuckled grip on the keys all suggest Tyler hit the mailbox while driving."
+                },
+                {
+                    passage: "The old bookstore had survived the arrival of chain bookstores in the 1990s and online retailers in the 2000s. But Mr. Chen noticed fewer customers came in each year. Last month, for the first time ever, he couldn't pay the rent on time. Now he was putting 'Everything 50% Off' signs in the windows.",
+                    question: "What can you INFER about the bookstore's future?",
+                    options: ["Business is improving", "The store is likely going to close soon", "Mr. Chen is expanding the business", "The sale will bring lots of new customers"],
+                    correct: 1,
+                    explanation: "Decreasing customers over years, first-ever late rent payment, and a desperate 50% off sale all point to the store likely closing soon."
+                },
+                {
+                    passage: "The committee meeting had been scheduled for 2 PM. By 2:45, everyone had arrived except the chairman. The other members exchanged glances. Someone's phone buzzed—they looked at it and went pale. 'Turn on the news,' she said quietly.",
+                    question: "What can you INFER is most likely happening?",
+                    options: ["The chairman is stuck in traffic", "Something serious has happened to or involving the chairman", "The meeting has been cancelled", "The news is showing a weather report"],
+                    correct: 1,
+                    explanation: "The chairman being very late, exchanged glances, someone going pale after a notification, and urgency to check the news suggests something serious happened."
                 }
             ]
         };
@@ -299,6 +273,21 @@
         let streak = 0;
         let correctCount = 0;
         let selectedAnswer = null;
+        let usedQuestions = { context: [], main: [], inference: [] };
+
+        function shuffleArray(arr) {
+            const shuffled = [...arr];
+            for (let i = shuffled.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+            }
+            return shuffled;
+        }
+
+        function getRandomQuestions(type, count, exclude = []) {
+            const available = questions[type].filter(q => !exclude.includes(q));
+            return shuffleArray(available).slice(0, count);
+        }
 
         function startGame(type) {
             currentIndex = 0;
@@ -306,13 +295,27 @@
             selectedAnswer = null;
             
             if (type === 'all') {
+                // Mix it up: 3 from each category, shuffled
                 currentGame = [
-                    ...questions.context.slice(0, 2),
-                    ...questions.main.slice(0, 2),
-                    ...questions.inference.slice(0, 2)
-                ].sort(() => Math.random() - 0.5);
+                    ...getRandomQuestions('context', 3, usedQuestions.context),
+                    ...getRandomQuestions('main', 3, usedQuestions.main),
+                    ...getRandomQuestions('inference', 2, usedQuestions.inference)
+                ];
+                currentGame = shuffleArray(currentGame);
+                
+                // Track used questions so next mix is different
+                currentGame.forEach(q => {
+                    if (questions.context.includes(q)) usedQuestions.context.push(q);
+                    if (questions.main.includes(q)) usedQuestions.main.push(q);
+                    if (questions.inference.includes(q)) usedQuestions.inference.push(q);
+                });
+                
+                // Reset if we've used most questions
+                if (usedQuestions.context.length >= 6) usedQuestions.context = [];
+                if (usedQuestions.main.length >= 5) usedQuestions.main = [];
+                if (usedQuestions.inference.length >= 6) usedQuestions.inference = [];
             } else {
-                currentGame = [...questions[type]].sort(() => Math.random() - 0.5).slice(0, 5);
+                currentGame = shuffleArray([...questions[type]]).slice(0, 6);
             }
             
             document.getElementById('menuCard').classList.add('hidden');
@@ -366,7 +369,6 @@
                 if (i === index) opt.classList.add('selected');
             });
             
-            // Check answer
             setTimeout(() => {
                 const isCorrect = index === q.correct;
                 
@@ -382,7 +384,7 @@
                 if (isCorrect) {
                     correctCount++;
                     streak++;
-                    const bonus = streak >= 3 ? 20 : 10;
+                    const bonus = streak >= 3 ? 25 : 15;
                     points += bonus;
                     feedbackTitle.textContent = streak >= 3 ? '🔥 Amazing! Streak Bonus!' : '✅ Correct!';
                     feedbackText.textContent = q.explanation;
@@ -418,10 +420,10 @@
             
             const pct = correctCount / currentGame.length;
             let msg = '';
-            if (pct === 1) msg = "🌟 PERFECT! You're a Reading Superstar!";
-            else if (pct >= 0.8) msg = "🎉 Awesome job! You really know your stuff!";
-            else if (pct >= 0.6) msg = "👍 Good work! Keep practicing!";
-            else msg = "💪 Nice try! Practice makes perfect!";
+            if (pct === 1) msg = "🌟 PERFECT! You're a Reading Master!";
+            else if (pct >= 0.8) msg = "🎉 Excellent work! You really know your stuff!";
+            else if (pct >= 0.6) msg = "👍 Good effort! Keep practicing to improve!";
+            else msg = "💪 Keep trying! Practice makes perfect!";
             
             document.getElementById('finalMessage').textContent = msg;
         }
